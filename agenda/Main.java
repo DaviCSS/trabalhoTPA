@@ -1,10 +1,16 @@
 package agenda;
 
-import apresentacao.MenuGrafos;
+import algoritmos.ResultadoDijkstra;
+import algoritmos.ResultadoPCV;
+import algoritmos.TabelaCustos;
+import aplicacao.ServicoRotas;
+import entrada.LeitorGrafo;
 import estruturas.IColecao;
 import estruturas.ListaEncadeada;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.Scanner;
 
@@ -26,7 +32,7 @@ public class Main {
 
         // A área de grafos possui seu próprio menu e permanece ativa até sair.
         if (opEstrutura == 5) {
-            new MenuGrafos(scanner, System.out).executar();
+            menuGrafos(scanner);
             scanner.close();
             return;
         }
@@ -250,5 +256,182 @@ public class Main {
             // Se o arquivo não for encontrado, avisa o usuário
             System.out.println("Arquivo 'entrada.txt' não encontrado na raiz do projeto.");
         }
+    }
+
+
+    // Menu de grafos: mantém a rede local durante toda a sessão.
+    private static void menuGrafos(Scanner scanner) {
+        ServicoRotas rede = new ServicoRotas(true);
+        // Todas as operações retornam a este menu. Somente 0 ou fim da entrada encerra.
+        while (true) {
+            exibirMenuGrafos();
+            String opcao = ler(scanner, "Escolha uma opção: ");
+            if (opcao == null || opcao.equals("0")) {
+                System.out.println("Encerrando o programa...");
+                return;
+            }
+
+            try {
+                switch (opcao) {
+                    case "1": rede = carregarGrafo(scanner); break;
+                    case "2":
+                        rede.adicionarLocal(exigirEntrada(scanner, "Nome do novo vértice: "));
+                        System.out.println("Vértice adicionado com sucesso!");
+                        break;
+                    case "3": adicionarAresta(scanner, rede); break;
+                    case "4": exibirRede(rede); break;
+                    case "5":
+                        String inicio = exigirEntrada(scanner, "Origem da BFS (Enter para grafo completo): ");
+                        System.out.println("Busca em largura: " + formatarCaminho(rede.caminharEmLargura(inicio)));
+                        break;
+                    case "6":
+                        rede.definirOrigem(exigirEntrada(scanner, "Local de origem: "));
+                        System.out.println("Origem definida com sucesso!");
+                        break;
+                    case "7":
+                        rede.adicionarEntrega(exigirEntrada(scanner, "Local da entrega: "));
+                        System.out.println("Entrega adicionada com sucesso!");
+                        break;
+                    case "8":
+                        rede.removerEntrega(exigirEntrada(scanner, "Entrega a remover: "));
+                        System.out.println("Entrega removida com sucesso!");
+                        break;
+                    case "9": executarDijkstra(scanner, rede); break;
+                    case "10": calcularRota(rede); break;
+                    case "11":
+                        rede.removerLocal(exigirEntrada(scanner, "Vértice a remover: "));
+                        System.out.println("Vértice removido com sucesso!");
+                        break;
+                    case "12":
+                        rede.removerConexao(exigirEntrada(scanner, "Origem da aresta: "),
+                                exigirEntrada(scanner, "Destino da aresta: "));
+                        System.out.println("Aresta removida com sucesso!");
+                        break;
+                    default: System.out.println("Opção inválida!");
+                }
+            } catch (FimEntrada e) {
+                System.out.println("Encerrando o programa...");
+                return;
+            } catch (IllegalArgumentException | IOException e) {
+                System.out.println("Erro: " + e.getMessage());
+            }
+        }
+    }
+
+    private static void exibirMenuGrafos() {
+        System.out.println("\n--- MENU DE GRAFOS ---");
+        System.out.println("1. Carregar grafo de arquivo");
+        System.out.println("2. Adicionar vértice");
+        System.out.println("3. Adicionar aresta");
+        System.out.println("4. Exibir grafo, origem e entregas");
+        System.out.println("5. Realizar busca em largura (BFS)");
+        System.out.println("6. Definir origem das entregas");
+        System.out.println("7. Adicionar entrega");
+        System.out.println("8. Remover entrega");
+        System.out.println("9. Calcular menores caminhos (Dijkstra)");
+        System.out.println("10. Calcular melhor rota de entregas (Dijkstra + PCV)");
+        System.out.println("11. Remover vértice");
+        System.out.println("12. Remover aresta");
+        System.out.println("0. Sair");
+    }
+
+    private static String ler(Scanner scanner, String mensagem) {
+        System.out.print(mensagem);
+        return scanner.hasNextLine() ? scanner.nextLine().trim() : null;
+    }
+
+    // Permite encerrar corretamente se a entrada terminar durante uma operação.
+    private static String exigirEntrada(Scanner scanner, String mensagem) {
+        String valor = ler(scanner, mensagem);
+        if (valor == null) {
+            throw new FimEntrada();
+        }
+        return valor;
+    }
+
+    private static class FimEntrada extends RuntimeException {
+    }
+
+    private static ServicoRotas carregarGrafo(Scanner scanner) throws IOException {
+        String arquivo = exigirEntrada(scanner, "Caminho do arquivo (Enter para dados/grafo1.txt): ");
+        if (arquivo.isEmpty()) {
+            arquivo = "dados/grafo1.txt";
+        }
+        // Só substitui a rede quando toda a leitura é concluída com sucesso.
+        ServicoRotas rede = LeitorGrafo.carregar(Path.of(arquivo));
+        System.out.println("Grafo carregado com sucesso!");
+        exibirRede(rede);
+        return rede;
+    }
+
+    private static void adicionarAresta(Scanner scanner, ServicoRotas rede) {
+        String de = exigirEntrada(scanner, "Origem da aresta: ");
+        String para = exigirEntrada(scanner, "Destino da aresta: ");
+        String peso = exigirEntrada(scanner, "Distância em km: ");
+        rede.adicionarConexao(de, para, Float.parseFloat(peso.replace(',', '.')));
+        System.out.println("Aresta adicionada com sucesso!");
+    }
+
+    private static void exibirRede(ServicoRotas rede) {
+        System.out.println("Grafo " + (rede.isDirecionado() ? "direcionado" : "não direcionado")
+                + " e ponderado (km)");
+        System.out.println("Vértices: " + rede.quantidadeLocais()
+                + " | Arestas: " + rede.quantidadeConexoes());
+        System.out.println(rede.quantidadeLocais() == 0 ? "Grafo vazio." : rede.exibirGrafo());
+        System.out.println("Origem: " + (rede.getOrigem() == null ? "não definida" : rede.getOrigem()));
+        System.out.println("Entregas: " + rede.getEntregas());
+    }
+
+    private static void executarDijkstra(Scanner scanner, ServicoRotas rede) {
+        String inicio = exigirEntrada(scanner, "Vértice de origem: ");
+        ResultadoDijkstra<String> resultado = rede.calcularCaminhos(inicio);
+        for (String local : rede.getLocais()) {
+            if (resultado.alcancavel(local)) {
+                System.out.println(local + ": " + resultado.getDistancia(local) + " km | "
+                        + formatarCaminho(resultado.getCaminho(local)));
+            } else {
+                System.out.println(local + ": sem caminho");
+            }
+        }
+    }
+
+    private static void calcularRota(ServicoRotas rede) {
+        TabelaCustos<String> tabela = rede.calcularTabela();
+        System.out.println("Tabela de menores custos (km):");
+        System.out.print("De/Para");
+        for (int j = 0; j < tabela.quantidadePontos(); j++) {
+            System.out.print("\t" + tabela.getPonto(j));
+        }
+        System.out.println();
+        for (int i = 0; i < tabela.quantidadePontos(); i++) {
+            System.out.print(tabela.getPonto(i));
+            for (int j = 0; j < tabela.quantidadePontos(); j++) {
+                System.out.print("\t" + (tabela.temCaminho(i, j)
+                        ? Double.toString(tabela.getCusto(i, j)) : "INF"));
+            }
+            System.out.println();
+        }
+
+        ResultadoPCV<String> resultado = rede.otimizar(tabela);
+        System.out.println("Combinações examinadas: " + resultado.getQuantidadeCombinacoes());
+        if (!resultado.isViavel()) {
+            System.out.println("Não existe uma rota válida que visite todas as entregas e retorne à origem.");
+            return;
+        }
+
+        System.out.println("Sequência de entregas: " + formatarCaminho(resultado.getSequenciaEntregas()));
+        System.out.println("Trajeto completo: " + formatarCaminho(resultado.getTrajetoCompleto()));
+        System.out.println("Distância total: " + resultado.getCustoTotal() + " km");
+    }
+
+    private static String formatarCaminho(Iterable<String> caminho) {
+        StringBuilder texto = new StringBuilder();
+        for (String local : caminho) {
+            if (texto.length() > 0) {
+                texto.append(" -> ");
+            }
+            texto.append(local);
+        }
+        return texto.length() == 0 ? "(vazio)" : texto.toString();
     }
 }
