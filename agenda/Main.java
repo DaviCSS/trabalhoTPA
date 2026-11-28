@@ -1,5 +1,6 @@
 package agenda;
 
+import apresentacao.MenuGrafos;
 import estruturas.IColecao;
 import estruturas.ListaEncadeada;
 import java.io.File;
@@ -18,9 +19,17 @@ public class Main {
         System.out.println("2 - Lista Encadeada Desordenada");
         System.out.println("3 - Árvore Binária (Indexada por Telefone)");
         System.out.println("4 - Árvore AVL (Indexada por Telefone)");
+        System.out.println("5 - Grafos (Otimização de rotas de entrega)");
         System.out.print("Opção: ");
         int opEstrutura = scanner.nextInt();
         scanner.nextLine();
+
+        // A área de grafos possui seu próprio menu e permanece ativa até sair.
+        if (opEstrutura == 5) {
+            new MenuGrafos(scanner, System.out).executar();
+            scanner.close();
+            return;
+        }
 
         Comparator<Contato> comparadorNome = (c1, c2) -> c1.getNome().compareToIgnoreCase(c2.getNome());
         Comparator<Contato> comparadorTelefone = (c1, c2) -> c1.getTelefone().compareToIgnoreCase(c2.getTelefone());

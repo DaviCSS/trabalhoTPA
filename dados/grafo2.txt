@@ -1,0 +1,12 @@
+# Grafo fictício bidirecional: o cruzamento X é visitado várias vezes.
+GRAFO;NAO_DIRECIONADO
+VERTICE;A
+VERTICE;X
+VERTICE;B
+VERTICE;C
+ARESTA;A;X;1
+ARESTA;X;B;2
+ARESTA;X;C;3
+ORIGEM;A
+ENTREGA;B
+ENTREGA;C

@@ -15,7 +15,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Compilar programa de agenda e estruturas
-        run: javac -encoding UTF-8 -d build agenda/*.java estruturas/*.java grafos/*.java algoritmos/*.java testes/*.java
+        run: javac -encoding UTF-8 -d build agenda/*.java estruturas/*.java grafos/*.java algoritmos/*.java aplicacao/*.java entrada/*.java apresentacao/*.java testes/*.java
       - name: Testar lista e fila próprias
         run: java -cp build testes.TesteEstruturas
       - name: Testar biblioteca de grafos
@@ -26,5 +26,7 @@ jobs:
         run: java -cp build testes.TesteDijkstra
       - name: Testar Caixeiro-Viajante por busca exaustiva
         run: java -cp build testes.TestePCV
+      - name: Testar aplicativo de grafos
+        run: java -cp build testes.TesteAplicacao
       - name: Verificar menu da agenda
         run: printf '1\n7\n' | java -cp build agenda.Main

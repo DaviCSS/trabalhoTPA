@@ -1,0 +1,10 @@
+# Grafo fictício inviável: não há como retornar à origem.
+GRAFO;DIRECIONADO
+VERTICE;A
+VERTICE;B
+VERTICE;C
+ARESTA;A;B;2
+ARESTA;B;C;3
+ORIGEM;A
+ENTREGA;B
+ENTREGA;C
