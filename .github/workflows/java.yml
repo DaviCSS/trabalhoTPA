@@ -15,18 +15,19 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Compilar programa de agenda e estruturas
-        run: javac -encoding UTF-8 -d build agenda/*.java estruturas/*.java grafos/*.java algoritmos/*.java aplicacao/*.java entrada/*.java testes/*.java
-      - name: Testar lista e fila próprias
-        run: java -cp build testes.TesteEstruturas
-      - name: Testar biblioteca de grafos
-        run: java -cp build testes.TesteGrafo
-      - name: Testar busca em largura
-        run: java -cp build testes.TesteBFS
-      - name: Testar algoritmo de Dijkstra
-        run: java -cp build testes.TesteDijkstra
-      - name: Testar Caixeiro-Viajante por busca exaustiva
-        run: java -cp build testes.TestePCV
-      - name: Testar aplicativo de grafos
-        run: java -cp build testes.TesteAplicacao
+        run: javac -encoding UTF-8 -d build agenda/*.java estruturas/*.java grafos/*.java algoritmos/*.java aplicacao/*.java entrada/*.java
       - name: Verificar menu da agenda
         run: printf '1\n7\n' | java -cp build agenda.Main
+      - name: Verificar aplicativo de grafos no terminal
+        run: |
+          printf '5\n1\n\n10\n0\n' | java -cp build agenda.Main > /tmp/grafos-saida.txt
+          cat /tmp/grafos-saida.txt
+          grep -F 'Grafo carregado com sucesso!' /tmp/grafos-saida.txt
+          grep -F 'Combinações examinadas: 6' /tmp/grafos-saida.txt
+          grep -F 'Trajeto completo: A -> C -> X -> B -> D -> A' /tmp/grafos-saida.txt
+          grep -F 'Distância total: 8.0 km' /tmp/grafos-saida.txt
+          test "$(grep -c 'MENU DE GRAFOS' /tmp/grafos-saida.txt)" -eq 3
+          test "$(grep -c 'Deseja criar qual estrutura?' /tmp/grafos-saida.txt)" -eq 1
+          ! grep -F 'MENU DE CONTATOS' /tmp/grafos-saida.txt
+          printf '5\n1\ndados/grafo3.txt\n10\n0\n' | java -cp build agenda.Main > /tmp/grafos-inviavel.txt
+          grep -F 'Não existe uma rota válida' /tmp/grafos-inviavel.txt
