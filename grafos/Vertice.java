@@ -1,0 +1,55 @@
+package grafos;
+
+import estruturas.ListaEncadeada;
+
+/**
+ * Armazena um objeto genérico e a lista de arestas que saem do vértice.
+ */
+public class Vertice<T> {
+    private final T valor;
+    private final ListaEncadeada<Aresta<T>> arestas;
+
+    Vertice(T valor) {
+        this.valor = valor;
+        // A lista é desordenada: as arestas são inseridas no final.
+        this.arestas = new ListaEncadeada<>(null, false);
+    }
+
+    public T getValor() {
+        return valor;
+    }
+
+    // Permite percorrer as arestas sem expor os métodos de alteração da lista.
+    public Iterable<Aresta<T>> getArestas() {
+        return arestas::iterator;
+    }
+
+    public int quantidadeArestas() {
+        return arestas.quantidadeNos();
+    }
+
+    // Procura uma conexão de saída pelo vértice de destino.
+    Aresta<T> buscarAresta(Vertice<T> destino) {
+        for (Aresta<T> aresta : arestas) {
+            if (aresta.getDestino() == destino) {
+                return aresta;
+            }
+        }
+        return null;
+    }
+
+    // Somente o pacote de grafos pode alterar as conexões.
+    void adicionarAresta(Vertice<T> destino, float peso) {
+        arestas.adicionar(new Aresta<>(this, destino, peso));
+    }
+
+    boolean removerAresta(Vertice<T> destino) {
+        Aresta<T> aresta = buscarAresta(destino);
+        return aresta != null && arestas.remover(aresta);
+    }
+
+    @Override
+    public String toString() {
+        return String.valueOf(valor);
+    }
+}
