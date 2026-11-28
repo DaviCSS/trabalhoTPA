@@ -49,7 +49,6 @@ Os arquivos Java estão organizados em pacotes por responsabilidade. O ponto de 
 | `entrada/` | Leitura e validação dos arquivos |
 | `dados/` | Redes fictícias de exemplo |
 | `documentos/` | Documentos acadêmicos já presentes no repositório |
-| `.github/workflows/` | Compilação e verificações automáticas |
 
 ### Arquivos dos trabalhos anteriores
 
