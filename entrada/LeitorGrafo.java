@@ -23,6 +23,10 @@ public final class LeitorGrafo {
             String linha;
             while ((linha = leitor.readLine()) != null) {
                 numero++;
+                // Alguns editores salvam UTF-8 com BOM no início do arquivo.
+                if (numero == 1 && linha.startsWith("\uFEFF")) {
+                    linha = linha.substring(1);
+                }
                 linha = linha.trim();
                 if (linha.isEmpty() || linha.startsWith("#")) {
                     continue;

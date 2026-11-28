@@ -31,3 +31,20 @@ jobs:
           ! grep -F 'MENU DE CONTATOS' /tmp/grafos-saida.txt
           printf '5\n1\ndados/grafo3.txt\n10\n0\n' | java -cp build agenda.Main > /tmp/grafos-inviavel.txt
           grep -F 'Não existe uma rota válida' /tmp/grafos-inviavel.txt
+      - name: Verificar entradas, BFS, ciclos e edição
+        run: |
+          printf 'texto\n5\n1\ndados/grafo2.txt\n13\n5\nA\n10\n3\nB\nC\n1,5\n13\n10\n0\n' | java -cp build agenda.Main > /tmp/grafos-revisao.txt
+          cat /tmp/grafos-revisao.txt
+          grep -F 'Opção inválida!' /tmp/grafos-revisao.txt
+          grep -F 'O grafo não possui ciclo.' /tmp/grafos-revisao.txt
+          grep -F 'Busca em largura: A -> X -> B -> C' /tmp/grafos-revisao.txt
+          grep -F 'Distância total: 12.0 km' /tmp/grafos-revisao.txt
+          grep -F 'O grafo possui ciclo.' /tmp/grafos-revisao.txt
+          grep -F 'Distância total: 8.5 km' /tmp/grafos-revisao.txt
+          printf '5\n1\n\n13\n1\ndados/grafo3.txt\n13\n0\n' | java -cp build agenda.Main > /tmp/grafos-ciclos.txt
+          grep -F 'O grafo possui ciclo.' /tmp/grafos-ciclos.txt
+          grep -F 'O grafo não possui ciclo.' /tmp/grafos-ciclos.txt
+          printf '\357\273\277GRAFO;DIRECIONADO\nVERTICE;A\nVERTICE;B\nARESTA;A;B;2,5\nARESTA;B;A;3\nORIGEM;A\nENTREGA;B\n' > /tmp/grafo-bom.txt
+          printf '5\n1\n/tmp/grafo-bom.txt\n10\n1\ndados/arquivo-inexistente.txt\n10\n0\n' | java -cp build agenda.Main > /tmp/grafos-bom.txt
+          test "$(grep -c 'Distância total: 5.5 km' /tmp/grafos-bom.txt)" -eq 2
+          grep -F 'Erro:' /tmp/grafos-bom.txt

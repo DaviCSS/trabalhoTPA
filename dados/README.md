@@ -1,3 +1,7 @@
 # Dados fictícios
 
-Nesta pasta ficarão os arquivos de entrada dos grafos de teste. Começaremos com poucos vértices, arestas direcionadas e pesos não negativos. O formato será definido na Parte 6, quando implementarmos a leitura por arquivo. Não há dependência de mapas ou APIs externas.
+- `grafo1.txt`: rede direcionada com três entregas; rota ótima de 8 km.
+- `grafo2.txt`: rede não direcionada com duas entregas; rota ótima de 12 km.
+- `grafo3.txt`: rede sem retorno à origem; rota inviável.
+
+No menu de grafos, escolha 1 e informe o caminho do arquivo. Pressione Enter para carregar o primeiro exemplo. Consulte o README principal para o formato dos registros.

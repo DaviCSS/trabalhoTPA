@@ -4,6 +4,8 @@ package algoritmos;
  * Resolve o Problema do Caixeiro-Viajante por busca exaustiva sobre
  * os menores custos calculados por Dijkstra.
  * O ponto de índice zero é a origem fixa.
+ * N entregas: N! sequências, tempo O(N * N!) e espaço auxiliar O(N).
+ * O custo é acumulado a cada chamada; a busca não utiliza poda nem heurística.
  */
 public final class CaixeiroViajante {
     private CaixeiroViajante() {
@@ -56,7 +58,7 @@ public final class CaixeiroViajante {
                 // Uma sequência sem caminho possui custo infinito e nunca é escolhida.
                 if (custoTotal < melhorCusto) {
                     melhorCusto = custoTotal;
-                    melhorOrdem = ordemAtual.clone();
+                    melhorOrdem = ordemAtual.clone(); // Preserva a primeira solução em caso de empate.
                 }
                 return;
             }

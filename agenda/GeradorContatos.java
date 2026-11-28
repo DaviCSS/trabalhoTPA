@@ -4,7 +4,7 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
+import estruturas.ListaEncadeada;
 
 public class GeradorContatos {
     private static final int[] TAMANHOS = {8191, 16383, 32767, 65535};
@@ -50,7 +50,7 @@ public class GeradorContatos {
 
     private static void gerarBalanceado(int tamanho) {
         String arquivo = "contatos_" + tamanho + "_balanceado.txt";
-        ArrayList<Integer> ids = new ArrayList<>();
+        ListaEncadeada<Integer> ids = new ListaEncadeada<>(null, false);
 
         // Montamos a ordem de inserção que forma uma árvore balanceada.
         gerarIdentificadoresBalanceados(ids, 1, tamanho);
@@ -67,11 +67,11 @@ public class GeradorContatos {
     }
 
     // código do professor
-    private static void gerarIdentificadoresBalanceados(ArrayList<Integer> ids, int inicio, int fim) {
+    private static void gerarIdentificadoresBalanceados(ListaEncadeada<Integer> ids, int inicio, int fim) {
         // Colocamos o elemento central antes das duas metades.
         if (inicio > fim) return;
         int meio = (inicio + fim) / 2;
-        ids.add(meio);
+        ids.adicionar(meio);
         gerarIdentificadoresBalanceados(ids, inicio, meio - 1);
         gerarIdentificadoresBalanceados(ids, meio + 1, fim);
     }

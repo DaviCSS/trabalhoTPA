@@ -135,6 +135,10 @@ public class ServicoRotas {
                 : grafo.caminharEmLargura(inicio);
     }
 
+    public boolean possuiCiclo() {
+        return grafo.possuiCiclo();
+    }
+
     public ResultadoDijkstra<String> calcularCaminhos(String inicio) {
         return Dijkstra.calcular(grafo, inicio);
     }

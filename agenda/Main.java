@@ -27,8 +27,24 @@ public class Main {
         System.out.println("4 - Árvore AVL (Indexada por Telefone)");
         System.out.println("5 - Grafos (Otimização de rotas de entrega)");
         System.out.print("Opção: ");
-        int opEstrutura = scanner.nextInt();
-        scanner.nextLine();
+        // Lê a linha inteira para tratar entradas inválidas sem lançar exceção.
+        int opEstrutura;
+        while (true) {
+            if (!scanner.hasNextLine()) {
+                scanner.close();
+                return;
+            }
+            try {
+                opEstrutura = Integer.parseInt(scanner.nextLine().trim());
+                if (opEstrutura >= 1 && opEstrutura <= 5) {
+                    break;
+                }
+            } catch (NumberFormatException e) {
+                // A mensagem abaixo também vale para texto em vez de número.
+            }
+            System.out.println("Opção inválida!");
+            System.out.print("Opção: ");
+        }
 
         // A área de grafos possui seu próprio menu e permanece ativa até sair.
         if (opEstrutura == 5) {
@@ -70,8 +86,15 @@ public class Main {
                 System.out.println("8. Ver altura da árvore");
             }
             System.out.print("Escolha uma opção: ");
-            opcao = scanner.nextInt();
-            scanner.nextLine(); // Limpa o buffer após ler o número
+            if (!scanner.hasNextLine()) {
+                break;
+            }
+            try {
+                opcao = Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Opção inválida!");
+                continue;
+            }
 
             // Executa a opção escolhida.
             switch (opcao) {
@@ -307,6 +330,10 @@ public class Main {
                                 exigirEntrada(scanner, "Destino da aresta: "));
                         System.out.println("Aresta removida com sucesso!");
                         break;
+                    case "13":
+                        System.out.println(rede.possuiCiclo() ? "O grafo possui ciclo."
+                                : "O grafo não possui ciclo.");
+                        break;
                     default: System.out.println("Opção inválida!");
                 }
             } catch (FimEntrada e) {
@@ -332,6 +359,7 @@ public class Main {
         System.out.println("10. Calcular melhor rota de entregas (Dijkstra + PCV)");
         System.out.println("11. Remover vértice");
         System.out.println("12. Remover aresta");
+        System.out.println("13. Verificar existência de ciclos");
         System.out.println("0. Sair");
     }
 

@@ -1,2 +1,2 @@
-/** BFS, Dijkstra e busca exaustiva do PCV (Partes 3, 4 e 5). */
+/** Dijkstra, tabela de custos e busca exaustiva do PCV. */
 package algoritmos;

@@ -17,7 +17,6 @@ public class ListaEncadeada<T> implements IColecao<T>, Iterable<T> {
     // Construtor: cria uma lista passando se ela será ordenada e qual comparador
     // usar
     public ListaEncadeada(Comparator<T> comparador, boolean ehOrdenada) {
-        // ... corpo do construtor {
         this.prim = this.ult = null; // A lista começa vazia, sem nenhum nó
         this.quant = 0; // Quantidade inicial é zero
         this.ordenada = ehOrdenada; // Guarda se é pra ser ordenada
@@ -155,15 +154,16 @@ public class ListaEncadeada<T> implements IColecao<T>, Iterable<T> {
     @Override
     public String toString() {
         No<T> aux = this.prim; // Começa do primeiro
-        String s = "[";
+        StringBuilder s = new StringBuilder("[");
 
+        // Evita copiar toda a string a cada nó: custo linear no tamanho do texto.
         while (aux != null) {
-            s += aux.getValor().toString(); // Adiciona o valor do nó na string
+            s.append(aux.getValor());
             if (aux != this.ult)
-                s += ", "; // Adiciona vírgula entre os elementos (menos no último)
-            aux = aux.getProx(); // Avança para o próximo
+                s.append(", ");
+            aux = aux.getProx();
         }
-        return s + "]"; // Fecha o colchete e retorna
+        return s.append("]").toString();
     }
 
     // Facilita consultar se a lista possui elementos.

@@ -8,6 +8,7 @@ import grafos.Vertice;
 /**
  * Calcula caminhos mínimos em grafos com pesos não negativos.
  * Usa vetores e busca linear pelo próximo vértice de menor distância.
+ * Uma execução: O(V² + E) em tempo e O(V) em espaço auxiliar.
  */
 public final class Dijkstra {
     private Dijkstra() {
@@ -26,6 +27,7 @@ public final class Dijkstra {
      * Executa Dijkstra uma vez a partir de cada ponto relevante.
      * O primeiro ponto é a origem e os seguintes são os locais de entrega.
      * Os caminhos podem passar por quaisquer vértices do grafo.
+     * K pontos: O(K * (V² + E)) em tempo; O(KV + K²) para os resultados.
      */
     public static <T> TabelaCustos<T> calcularTabela(Grafo<T> grafo,
                                                      ListaEncadeada<T> pontos) {

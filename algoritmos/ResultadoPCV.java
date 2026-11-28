@@ -67,8 +67,11 @@ public final class ResultadoPCV<T> {
 
         trajeto.adicionar(tabela.getPonto(0));
 
+        if (melhorOrdem.length == 1) {
+            return trajeto;
+        }
         // Começa na primeira entrega e termina com a volta à origem.
-        for (int i = 1; i <= melhorOrdem.length && melhorOrdem.length > 1; i++) {
+        for (int i = 1; i <= melhorOrdem.length; i++) {
             int origem = melhorOrdem[i - 1];
             int destino = i == melhorOrdem.length ? 0 : melhorOrdem[i];
             boolean primeiro = true;

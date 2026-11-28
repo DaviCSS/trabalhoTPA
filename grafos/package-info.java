@@ -1,2 +1,2 @@
-/** Representação genérica de grafos, vértices e arestas (Parte 2). */
+/** Representação genérica de grafos, BFS e detecção de ciclos. */
 package grafos;
