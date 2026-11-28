@@ -41,7 +41,7 @@ public class Grafo<T> {
         if (valor == null || buscarVertice(valor) != null) {
             return false;
         }
-        return vertices.adicionar(new Vertice<>(valor));
+        return vertices.adicionar(new Vertice<>(valor, vertices.quantidadeNos()));
     }
 
     // Permite consultar a lista sem expor seus métodos de alteração.
@@ -122,7 +122,15 @@ public class Grafo<T> {
                 vertice.removerAresta(removido);
             }
         }
-        return vertices.remover(removido);
+        vertices.remover(removido);
+        removido.definirIndice(-1);
+
+        // Mantém os índices consecutivos para os vetores de Dijkstra.
+        int indice = 0;
+        for (Vertice<T> vertice : vertices) {
+            vertice.definirIndice(indice++);
+        }
+        return true;
     }
 
     // Cada ligação não direcionada (exceto laços) aparece duas vezes nas listas.

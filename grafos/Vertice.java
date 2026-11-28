@@ -7,20 +7,32 @@ import estruturas.ListaEncadeada;
  */
 public class Vertice<T> {
     private final T valor;
+    private int indice;
     private final ListaEncadeada<Aresta<T>> arestas;
 
     // Marcações temporárias da BFS, acessíveis somente ao pacote de grafos.
     boolean visitadoBFS;
     boolean possuiEntradaBFS;
 
-    Vertice(T valor) {
+    Vertice(T valor, int indice) {
         this.valor = valor;
+        this.indice = indice;
         // A lista é desordenada: as arestas são inseridas no final.
         this.arestas = new ListaEncadeada<>(null, false);
     }
 
     public T getValor() {
         return valor;
+    }
+
+    // Posição atual do vértice nos vetores dos algoritmos.
+    // Pode mudar quando outro vértice é removido do grafo.
+    public int getIndice() {
+        return indice;
+    }
+
+    void definirIndice(int indice) {
+        this.indice = indice;
     }
 
     // Permite percorrer as arestas sem expor os métodos de alteração da lista.
