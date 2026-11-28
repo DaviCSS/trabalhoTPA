@@ -24,5 +24,7 @@ jobs:
         run: java -cp build testes.TesteBFS
       - name: Testar algoritmo de Dijkstra
         run: java -cp build testes.TesteDijkstra
+      - name: Testar Caixeiro-Viajante por busca exaustiva
+        run: java -cp build testes.TestePCV
       - name: Verificar menu da agenda
         run: printf '1\n7\n' | java -cp build agenda.Main
