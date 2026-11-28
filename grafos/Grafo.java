@@ -1,6 +1,7 @@
 package grafos;
 
 import estruturas.ListaEncadeada;
+import estruturas.FilaEncadeada;
 
 /**
  * Biblioteca genérica de grafos representados por listas de adjacências.
@@ -136,6 +137,100 @@ public class Grafo<T> {
             }
         }
         return direcionado ? total : (total - lacos) / 2 + lacos;
+    }
+
+    /**
+     * Percorre somente os vértices alcançáveis a partir da origem informada.
+     * A ordem considera a descoberta dos vizinhos, não o peso das arestas.
+     */
+    public ListaEncadeada<T> caminharEmLargura(T origem) {
+        Vertice<T> inicial = buscarVertice(origem);
+        if (inicial == null) {
+            throw new IllegalArgumentException("Vértice de origem inexistente.");
+        }
+
+        ListaEncadeada<T> resultado = new ListaEncadeada<>(null, false);
+        FilaEncadeada<Vertice<T>> fila = new FilaEncadeada<>();
+        limparMarcacoesBFS();
+
+        try {
+            inicial.visitadoBFS = true;
+            fila.enfileirar(inicial);
+            percorrerFila(fila, resultado);
+            return resultado;
+        } finally {
+            limparMarcacoesBFS();
+        }
+    }
+
+    /**
+     * Percorre todos os vértices, inclusive os isolados e os que pertencem
+     * a componentes desconexas. Em dígrafos, começa pelos vértices com
+     * grau de recepção zero; depois percorre os que ainda não foram visitados.
+     */
+    public ListaEncadeada<T> caminharEmLargura() {
+        ListaEncadeada<T> resultado = new ListaEncadeada<>(null, false);
+        FilaEncadeada<Vertice<T>> fila = new FilaEncadeada<>();
+        limparMarcacoesBFS();
+
+        try {
+            if (direcionado) {
+                // Identifica os vértices que possuem pelo menos uma aresta de entrada.
+                for (Vertice<T> vertice : vertices) {
+                    for (Aresta<T> aresta : vertice.getArestas()) {
+                        aresta.getDestino().possuiEntradaBFS = true;
+                    }
+                }
+
+                // Coloca todas as origens sem precedentes na fila.
+                for (Vertice<T> vertice : vertices) {
+                    if (!vertice.possuiEntradaBFS) {
+                        vertice.visitadoBFS = true;
+                        fila.enfileirar(vertice);
+                    }
+                }
+                percorrerFila(fila, resultado);
+            }
+
+            // Em grafos não direcionados, começa aqui. Nos direcionados,
+            // esta parte também cobre ciclos e regiões sem acesso às origens.
+            for (Vertice<T> vertice : vertices) {
+                if (!vertice.visitadoBFS) {
+                    vertice.visitadoBFS = true;
+                    fila.enfileirar(vertice);
+                    percorrerFila(fila, resultado);
+                }
+            }
+            return resultado;
+        } finally {
+            limparMarcacoesBFS();
+        }
+    }
+
+    // O mesmo caminhamento é usado nas duas versões da busca.
+    private void percorrerFila(FilaEncadeada<Vertice<T>> fila,
+                               ListaEncadeada<T> resultado) {
+        while (!fila.estaVazia()) {
+            Vertice<T> atual = fila.desenfileirar();
+            resultado.adicionar(atual.getValor());
+
+            for (Aresta<T> aresta : atual.getArestas()) {
+                Vertice<T> vizinho = aresta.getDestino();
+                if (!vizinho.visitadoBFS) {
+                    // Marca ao entrar na fila para não enfileirar o mesmo vértice duas vezes.
+                    vizinho.visitadoBFS = true;
+                    fila.enfileirar(vizinho);
+                }
+            }
+        }
+    }
+
+    // As marcações são temporárias e não interferem nas próximas buscas.
+    private void limparMarcacoesBFS() {
+        for (Vertice<T> vertice : vertices) {
+            vertice.visitadoBFS = false;
+            vertice.possuiEntradaBFS = false;
+        }
     }
 
     // Exibe cada vértice e suas conexões diretas, sem executar algoritmos de busca.

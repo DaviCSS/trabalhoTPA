@@ -20,5 +20,7 @@ jobs:
         run: java -cp build testes.TesteEstruturas
       - name: Testar biblioteca de grafos
         run: java -cp build testes.TesteGrafo
+      - name: Testar busca em largura
+        run: java -cp build testes.TesteBFS
       - name: Verificar menu da agenda
         run: printf '1\n7\n' | java -cp build agenda.Main

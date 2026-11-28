@@ -9,6 +9,10 @@ public class Vertice<T> {
     private final T valor;
     private final ListaEncadeada<Aresta<T>> arestas;
 
+    // Marcações temporárias da BFS, acessíveis somente ao pacote de grafos.
+    boolean visitadoBFS;
+    boolean possuiEntradaBFS;
+
     Vertice(T valor) {
         this.valor = valor;
         // A lista é desordenada: as arestas são inseridas no final.
